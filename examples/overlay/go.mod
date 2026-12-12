@@ -1,6 +1,6 @@
 module example.com/overlay
 
-go 1.26.11
+go 1.26.12
 
 require github.com/JtheGunner/youtrack-docgen v0.0.0
 
