@@ -21,7 +21,10 @@ jobs:
           version: v2.15.0
 
   test:
-    runs-on: ${{ matrix.os }}
+    # macOS runs on the self-hosted runner; this workflow keeps fork and Dependabot
+    # pull requests GitHub-hosted. A fork can edit it, so the repository must keep
+    # requiring approval for outside contributors' workflows.
+    runs-on: ${{ matrix.os == 'macos-latest' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && fromJSON('["self-hosted","macOS","ARM64"]') || matrix.os }}
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
@@ -30,6 +33,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ runner.environment == 'github-hosted' || runner.os != 'macOS' }}
       - run: go build ./...
       - run: go test -race ./...
 
